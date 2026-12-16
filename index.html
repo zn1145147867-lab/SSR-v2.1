@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111827">
+<title>SSR | 智能任务管理</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f4f6;color:#18202d;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:#111827;color:white;padding:25px 20px}
+header h1{margin:0;font-size:28px;letter-spacing:2px}
+header p{color:#cbd5e1;margin-bottom:0}
+main{max-width:850px;margin:auto;padding:20px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.card{background:white;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 9px #0000000b}
+.stats strong{display:block;font-size:25px;margin-top:8px}
+h2{font-size:19px}
+input,button{font-size:15px;padding:12px;border-radius:9px}
+input{border:1px solid #d1d5db;width:100%;margin-bottom:9px}
+button{border:0;background:#2563eb;color:white;cursor:pointer}
+.add{width:100%}
+.course{border-top:1px solid #eee;padding:13px 0}
+.course small{color:#64748b}
+.delete{background:#fee2e2;color:#991b1b;padding:7px 12px;float:right}
+.empty{color:#94a3b8;text-align:center;padding:25px}
+footer{text-align:center;color:#94a3b8;padding:25px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>SSR</h1>
+<p>高级智能自动低价值任务处理程序</p>
+</header>
+<main>
+<div class="stats">
+<div class="card">课程总数<strong id="total">0</strong></div>
+<div class="card">学习任务<strong id="tasks">0</strong></div>
+<div class="card">已完成<strong id="done">0</strong></div>
+</div>
+<section class="card">
+<h2>＋ 添加课程</h2>
+<input id="courseName" placeholder="输入课程名称">
+<input id="courseNote" placeholder="课程备注（选填）">
+<button class="add" onclick="addCourse()">添加课程</button>
+</section>
+<section class="card">
+<h2>我的课程</h2>
+<div id="courseList"></div>
+</section>
+<section class="card">
+<h2>学习任务</h2>
+<input id="taskName" placeholder="输入学习任务">
+<button class="add" onclick="addTask()">添加任务</button>
+<div id="taskList"></div>
+</section>
+<footer>SSR V0.1 · 数据保存在当前设备浏览器</footer>
+</main>
+<script>
+let courses=JSON.parse(localStorage.getItem('ssr_courses')||'[]');
+let tasks=JSON.parse(localStorage.getItem('ssr_tasks')||'[]');
+function save(){
+localStorage.setItem('ssr_courses',JSON.stringify(courses));
+localStorage.setItem('ssr_tasks',JSON.stringify(tasks));
+render();
+}
+function addCourse(){
+let n=document.getElementById('courseName').value.trim();
+let note=document.getElementById('courseNote').value.trim();
+if(!n)return alert('请先输入课程名称');
+courses.push({id:Date.now(),name:n,note});
+document.getElementById('courseName').value='';
+document.getElementById('courseNote').value='';
+save();
+}
+function removeCourse(id){
+if(confirm('确定删除这门课程吗？')){
+courses=courses.filter(x=>x.id!==id);save();
+}
+}
+function addTask(){
+let n=document.getElementById('taskName').value.trim();
+if(!n)return alert('请先输入任务名称');
+tasks.push({id:Date.now(),name:n,done:false});
+document.getElementById('taskName').value='';
+save();
+}
+function toggleTask(id){
+tasks=tasks.map(x=>x.id===id?{...x,done:!x.done}:x);save();
+}
+function removeTask(id){
+tasks=tasks.filter(x=>x.id!==id);save();
+}
+function render(){
+document.getElementById('total').textContent=courses.length;
+document.getElementById('tasks').textContent=tasks.length;
+document.getElementById('done').textContent=tasks.filter(x=>x.done).length;
+document.getElementById('courseList').innerHTML=courses.length?courses.map(x=>'<div class="course"><button class="delete" onclick="removeCourse('+x.id+')">删除</button><strong>'+escapeHTML(x.name)+'</strong><br><small>'+escapeHTML(x.note||'暂无备注')+'</small></div>').join(''):'<div class="empty">还没有课程，添加第一门吧。</div>';
+document.getElementById('taskList').innerHTML=tasks.length?tasks.map(x=>'<div class="course"><label><input type="checkbox" style="width:auto" '+(x.done?'checked':'')+' onchange="toggleTask('+x.id+')">'+escapeHTML(x.name)+'</label> <button class="delete" onclick="removeTask('+x.id+')">删除</button></div>').join(''):'<div class="empty">暂无学习任务</div>';
+}
+function escapeHTML(s){
+return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+render();
+</script>
+</body>
+</html>
