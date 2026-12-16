@@ -1,30 +1,48 @@
+
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#111827">
 <title>SSR | 智能任务管理</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f3f4f6;color:#18202d;font-family:Arial,"Microsoft YaHei",sans-serif}
-header{background:#111827;color:white;padding:25px 20px}
-header h1{margin:0;font-size:28px;letter-spacing:2px}
-header p{color:#cbd5e1;margin-bottom:0}
-main{max-width:850px;margin:auto;padding:20px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.card{background:white;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 9px #0000000b}
-.stats strong{display:block;font-size:25px;margin-top:8px}
-h2{font-size:19px}
-input,button{font-size:15px;padding:12px;border-radius:9px}
-input{border:1px solid #d1d5db;width:100%;margin-bottom:9px}
-button{border:0;background:#2563eb;color:white;cursor:pointer}
-.add{width:100%}
-.course{border-top:1px solid #eee;padding:13px 0}
-.course small{color:#64748b}
-.delete{background:#fee2e2;color:#991b1b;padding:7px 12px;float:right}
-.empty{color:#94a3b8;text-align:center;padding:25px}
-footer{text-align:center;color:#94a3b8;padding:25px;font-size:12px}
+body{margin:0;background:#f3f4f6;color:#20242d;font-family:system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{background:#111827;color:white;padding:25px 22px}
+header h1{margin:0;font-size:30px}
+header p{color:#cbd5e1;margin:12px 0 0}
+main{max-width:900px;margin:auto;padding:20px 16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.card,.panel{background:white;border-radius:17px;padding:19px;margin-bottom:16px;box-shadow:0 3px 12px #00000008}
+.stat span{font-size:14px;color:#6b7280}
+.stat strong{display:block;font-size:27px;margin-top:5px}
+h2{font-size:19px;margin:0 0 16px}
+input,select{width:100%;padding:13px;border:1px solid #d1d5db;border-radius:10px;font-size:15px;background:white;margin-bottom:10px;color:#20242d}
+button{border:0;border-radius:10px;padding:12px 15px;font-size:14px;cursor:pointer}
+.primary{background:#2563eb;color:white;width:100%;font-weight:600}
+.secondary{background:#e5e7eb;color:#374151}
+.danger{background:#fee2e2;color:#b91c1c}
+.small{padding:8px 11px}
+.course{padding:13px 0;border-top:1px solid #eee;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.course.active{background:#eff6ff;margin:0 -8px;padding:13px 8px;border-radius:10px}
+.course-name{font-weight:650;cursor:pointer;flex:1}
+.muted{font-size:13px;color:#9ca3af;margin-top:4px}
+.task{padding:13px 0;border-top:1px solid #eee;display:flex;align-items:center;gap:10px}
+.task input[type=checkbox]{width:20px;height:20px;margin:0}
+.task-info{flex:1;min-width:0}
+.task-title{overflow-wrap:anywhere}
+.done{text-decoration:line-through;color:#9ca3af}
+.tag{font-size:12px;padding:3px 7px;border-radius:6px;background:#e5e7eb;color:#4b5563}
+.high{background:#fee2e2;color:#b91c1c}
+.medium{background:#fef3c7;color:#92400e}
+.low{background:#dcfce7;color:#166534}
+.progress{height:8px;background:#e5e7eb;border-radius:10px;overflow:hidden;margin-top:10px}
+.progress div{height:100%;background:#2563eb;width:0}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.empty{text-align:center;color:#9ca3af;padding:24px 0}
+footer{text-align:center;color:#9ca3af;font-size:12px;padding:20px}
+@media(max-width:480px){.stats{gap:7px}.card{padding:13px}.stat span{font-size:12px}.stat strong{font-size:23px}.panel{padding:16px}}
 </style>
 </head>
 <body>
@@ -33,74 +51,192 @@ footer{text-align:center;color:#94a3b8;padding:25px;font-size:12px}
 <p>高级智能自动低价值任务处理程序</p>
 </header>
 <main>
-<div class="stats">
-<div class="card">课程总数<strong id="total">0</strong></div>
-<div class="card">学习任务<strong id="tasks">0</strong></div>
-<div class="card">已完成<strong id="done">0</strong></div>
-</div>
-<section class="card">
+<section class="stats">
+<div class="card stat"><span>课程总数</span><strong id="total">0</strong></div>
+<div class="card stat"><span>学习任务</span><strong id="taskCount">0</strong></div>
+<div class="card stat"><span>已完成</span><strong id="doneCount">0</strong></div>
+</section>
+
+<section class="panel">
 <h2>＋ 添加课程</h2>
 <input id="courseName" placeholder="输入课程名称">
 <input id="courseNote" placeholder="课程备注（选填）">
-<button class="add" onclick="addCourse()">添加课程</button>
+<button class="primary" onclick="addCourse()">添加课程</button>
 </section>
-<section class="card">
+
+<section class="panel">
 <h2>我的课程</h2>
 <div id="courseList"></div>
 </section>
-<section class="card">
-<h2>学习任务</h2>
-<input id="taskName" placeholder="输入学习任务">
-<button class="add" onclick="addTask()">添加任务</button>
+
+<section class="panel">
+<h2 id="taskHeading">学习任务</h2>
+<div id="courseProgress"></div>
+<input id="taskName" placeholder="输入学习任务或章节名称">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<input id="taskDate" type="date" aria-label="截止日期">
+<select id="taskPriority">
+<option value="medium">普通优先级</option>
+<option value="high">高优先级</option>
+<option value="low">低优先级</option>
+</select>
+</div>
+<button class="primary" onclick="addTask()">添加任务</button>
 <div id="taskList"></div>
 </section>
-<footer>SSR V0.1 · 数据保存在当前设备浏览器</footer>
+<footer>SSR V0.2 · 数据保存在当前设备浏览器</footer>
 </main>
+
 <script>
+const $=id=>document.getElementById(id);
 let courses=JSON.parse(localStorage.getItem('ssr_courses')||'[]');
 let tasks=JSON.parse(localStorage.getItem('ssr_tasks')||'[]');
+let selected=courses.length?courses[0].id:null;
+
+// 兼容旧版数据：旧任务自动归入第一门课程
+tasks=tasks.map(t=>({...t,courseId:t.courseId??(courses[0]?.id||null),priority:t.priority||'medium',date:t.date||''}));
+let activeFilter='all';
+
 function save(){
 localStorage.setItem('ssr_courses',JSON.stringify(courses));
 localStorage.setItem('ssr_tasks',JSON.stringify(tasks));
 render();
 }
+
 function addCourse(){
-let n=document.getElementById('courseName').value.trim();
-let note=document.getElementById('courseNote').value.trim();
-if(!n)return alert('请先输入课程名称');
-courses.push({id:Date.now(),name:n,note});
-document.getElementById('courseName').value='';
-document.getElementById('courseNote').value='';
+const name=$('courseName').value.trim();
+if(!name)return alert('请输入课程名称');
+const course={id:Date.now(),name,note:$('courseNote').value.trim()};
+courses.push(course);
+selected=course.id;
+$('courseName').value='';
+$('courseNote').value='';
 save();
 }
+
+function selectCourse(id){
+selected=id;
+activeFilter='all';
+render();
+}
+
+function editCourse(id){
+const c=courses.find(x=>x.id===id);
+if(!c)return;
+const name=prompt('修改课程名称',c.name);
+if(name===null)return;
+if(!name.trim())return alert('课程名称不能为空');
+c.name=name.trim();
+const note=prompt('修改课程备注',c.note||'');
+if(note!==null)c.note=note.trim();
+save();
+}
+
 function removeCourse(id){
-if(confirm('确定删除这门课程吗？')){
-courses=courses.filter(x=>x.id!==id);save();
-}
-}
-function addTask(){
-let n=document.getElementById('taskName').value.trim();
-if(!n)return alert('请先输入任务名称');
-tasks.push({id:Date.now(),name:n,done:false});
-document.getElementById('taskName').value='';
+const c=courses.find(x=>x.id===id);
+if(!c)return;
+if(!confirm('删除课程「'+c.name+'」及其关联任务？'))return;
+courses=courses.filter(x=>x.id!==id);
+tasks=tasks.filter(x=>x.courseId!==id);
+selected=courses[0]?.id||null;
 save();
 }
+
+function addTask(){
+if(!selected)return alert('请先添加一门课程');
+const name=$('taskName').value.trim();
+if(!name)return alert('请输入任务名称');
+tasks.push({
+id:Date.now(),courseId:selected,name,done:false,
+date:$('taskDate').value,priority:$('taskPriority').value
+});
+$('taskName').value='';
+$('taskDate').value='';
+$('taskPriority').value='medium';
+save();
+}
+
 function toggleTask(id){
-tasks=tasks.map(x=>x.id===id?{...x,done:!x.done}:x);save();
+const t=tasks.find(x=>x.id===id);
+if(t)t.done=!t.done;
+save();
 }
+
+function editTask(id){
+const t=tasks.find(x=>x.id===id);
+if(!t)return;
+const name=prompt('修改任务名称',t.name);
+if(name===null)return;
+if(!name.trim())return alert('任务名称不能为空');
+t.name=name.trim();
+save();
+}
+
 function removeTask(id){
-tasks=tasks.filter(x=>x.id!==id);save();
+if(!confirm('确定删除这个任务吗？'))return;
+tasks=tasks.filter(x=>x.id!==id);
+save();
 }
+
+function filterTasks(filter){
+activeFilter=filter;
+render();
+}
+
 function render(){
-document.getElementById('total').textContent=courses.length;
-document.getElementById('tasks').textContent=tasks.length;
-document.getElementById('done').textContent=tasks.filter(x=>x.done).length;
-document.getElementById('courseList').innerHTML=courses.length?courses.map(x=>'<div class="course"><button class="delete" onclick="removeCourse('+x.id+')">删除</button><strong>'+escapeHTML(x.name)+'</strong><br><small>'+escapeHTML(x.note||'暂无备注')+'</small></div>').join(''):'<div class="empty">还没有课程，添加第一门吧。</div>';
-document.getElementById('taskList').innerHTML=tasks.length?tasks.map(x=>'<div class="course"><label><input type="checkbox" style="width:auto" '+(x.done?'checked':'')+' onchange="toggleTask('+x.id+')">'+escapeHTML(x.name)+'</label> <button class="delete" onclick="removeTask('+x.id+')">删除</button></div>').join(''):'<div class="empty">暂无学习任务</div>';
+$('total').textContent=courses.length;
+$('taskCount').textContent=tasks.length;
+$('doneCount').textContent=tasks.filter(t=>t.done).length;
+
+$('courseList').innerHTML=courses.length?courses.map(c=>{
+const list=tasks.filter(t=>t.courseId===c.id);
+const done=list.filter(t=>t.done).length;
+const percent=list.length?Math.round(done/list.length*100):0;
+return `<div class="course ${selected===c.id?'active':''}">
+<div class="course-name" onclick="selectCourse(${c.id})">
+${escapeHTML(c.name)}
+<div class="muted">${escapeHTML(c.note||'暂无备注')} · ${done}/${list.length} 项完成</div>
+<div class="progress"><div style="width:${percent}%"></div></div>
+</div>
+<div class="actions">
+<button class="secondary small" onclick="editCourse(${c.id})">编辑</button>
+<button class="danger small" onclick="removeCourse(${c.id})">删除</button>
+</div></div>`;
+}).join(''):'<div class="empty">还没有课程，请先添加课程</div>';
+
+const course=courses.find(c=>c.id===selected);
+$('taskHeading').textContent=course?'学习任务 · '+course.name:'学习任务';
+const list=tasks.filter(t=>t.courseId===selected);
+const completed=list.filter(t=>t.done).length;
+const percent=list.length?Math.round(completed/list.length*100):0;
+$('courseProgress').innerHTML=course?
+`<div class="muted">本课程完成进度：${percent}%（${completed}/${list.length}）</div><div class="progress" style="margin-bottom:15px"><div style="width:${percent}%"></div></div>
+<div class="actions" style="margin-bottom:12px">
+<button class="secondary small" onclick="filterTasks('all')">全部</button>
+<button class="secondary small" onclick="filterTasks('todo')">未完成</button>
+<button class="secondary small" onclick="filterTasks('done')">已完成</button>
+</div>`:'<div class="empty">请先添加并选择一门课程</div>';
+
+const visible=list.filter(t=>activeFilter==='all'||(activeFilter==='done'?t.done:!t.done));
+$('taskList').innerHTML=visible.length?visible.map(t=>`
+<div class="task">
+<input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${t.id})">
+<div class="task-info">
+<div class="task-title ${t.done?'done':''}">${escapeHTML(t.name)}</div>
+<div class="muted">${t.date?'截止：'+escapeHTML(t.date):'未设置截止日期'}</div>
+</div>
+<span class="tag ${t.priority}">${t.priority==='high'?'高':t.priority==='low'?'低':'普通'}</span>
+<div class="actions">
+<button class="secondary small" onclick="editTask(${t.id})">编辑</button>
+<button class="danger small" onclick="removeTask(${t.id})">删除</button>
+</div>
+</div>`).join(''):(course?'<div class="empty">暂无学习任务</div>':'');
 }
+
 function escapeHTML(s){
 return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+
 render();
 </script>
 </body>
